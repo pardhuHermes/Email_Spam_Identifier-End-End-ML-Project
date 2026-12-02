@@ -11,10 +11,11 @@ stages:
     deps:
     - interim_data/df_lemma.csv
     - source_code/model_building.py
-    # params:
-    # - model_building.n_estimators
-    # - model_building.random_state
-    outs:
+    params:
+    - model_building.test_size
+    - model_building.n_estimators
+    - model_building.max_features
+    outs: 
     - models/rf_model.pkl
 params:
 - dvclive/params.yaml

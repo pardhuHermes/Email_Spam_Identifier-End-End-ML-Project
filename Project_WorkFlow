@@ -6,5 +6,11 @@ Building Pipeline :
 
 Setting up DVC pipeline(without params) :
 5. Create dvc.yaml file and add stages to it.
-6. "dvc init" -> "dvc repro" to test the pipeline automation(check dvc dag)
+6. "py - m dvc init" -> "py -m dvc repro" to test the pipeline automation(check dvc dag)
 7. Now git add, commit, push
+
+Setting up DVC pipeline (with params) :
+8. add params .yaml file
+9. Add the params setup
+10. Do "py -m dvc repro"
+11. Now do git add , commit, push

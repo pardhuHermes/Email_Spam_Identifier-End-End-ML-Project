@@ -6,30 +6,41 @@ from sklearn.metrics import classification_report
 import os
 import json
 import pickle
+import yaml
+
+
+def load_params(params_path):
+    """load parameter from yaml file"""
+    try:
+        with open(params_path,'r') as file:
+            params = yaml.safe_load(file)
+        return params
+    except Exception as e:
+        print('load_params Error %s',e)
 
 def load_data():
     """Loading Data..."""
     df = pd.read_csv(r'interim_data\df_lemma.csv')
     return df
 
-def vecotorize_text(df_text):
+def vecotorize_text(df_text,max_features_params):
     """Convert Words to number (Vectorization)"""
     ## Fill np.nan values as Nothing. 
-    df_text = df_text.fillna("").astype(str) 
+    df_text = df_text.fillna("").astype(str)
     ## Vectorization
-    tfidf = TfidfVectorizer(smooth_idf=True,norm='l2',max_features=50)
+    tfidf = TfidfVectorizer(smooth_idf=True,norm='l2',max_features=max_features_params)
     matrix = tfidf.fit_transform(df_text)
     return matrix
 
-def train_test(df,matrix):
+def train_test(df,matrix,test_size_params):
     y = df['target']
     X = matrix.toarray()
-    X_train, X_test, y_train , y_test = train_test_split(X,y,test_size=0.20,random_state=27)
+    X_train, X_test, y_train , y_test = train_test_split(X,y,test_size=test_size_params,random_state=27)
     return X_train,X_test,y_train,y_test
 
-def model_build_prediction(x_train,x_test,y_train,y_test):
+def model_build_prediction(x_train,x_test,y_train,y_test,n_estimator_params):
     ## Random forest model fitting
-    rfc = RandomForestClassifier(n_estimators=50,random_state=27)
+    rfc = RandomForestClassifier(n_estimators=n_estimator_params,random_state=27)
     rfc.fit(x_train,y_train)
     ## prediction
     y_pred_rfc = rfc.predict(x_test)
@@ -48,9 +59,15 @@ def save_report(report,model):
     with open(filepath, "wb") as f:
         pickle.dump(model, f)
 
+## Parameters Initialization
+params = load_params(params_path='params.yaml')
+test_size_params = params['model_building']['test_size']
+max_features_params = params['model_building']['max_features']
+n_estimator_params = params['model_building']['n_estimators']
 
+##
 df = load_data()
-tfidf_matrix = vecotorize_text(df['text'])
-X_train,X_test,y_train,y_test = train_test(df,tfidf_matrix)
-model_report,model = model_build_prediction(X_train,X_test,y_train,y_test)
+tfidf_matrix = vecotorize_text(df['text'],max_features_params)
+X_train,X_test,y_train,y_test = train_test(df,tfidf_matrix,test_size_params)
+model_report,model = model_build_prediction(X_train,X_test,y_train,y_test,n_estimator_params)
 save_report(model_report,model)

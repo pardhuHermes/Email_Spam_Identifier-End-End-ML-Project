@@ -3,10 +3,10 @@ stages:
   data_preprocessing:
     cmd: py source_code/data_preprocessing.py
     deps:
-    - path: source_code/data_preprocessing.pydag
+    - path: source_code/data_preprocessing.py
       hash: md5
-      md5: 95ffa12935406818497bec9849b39b64
-      size: 3300
+      md5: a11f0440b5ae18a83632888acc835497
+      size: 3304
     - path: spam.csv
       hash: md5
       md5: 008dcf9ca6aab621d3b3831db6815867
@@ -25,8 +25,13 @@ stages:
       size: 263842
     - path: source_code/model_building.py
       hash: md5
-      md5: 6f8f08147374e35e7fc2e68b9aa62dcd
-      size: 1945
+      md5: d92bebef41c3eb912886b885bd087f7b
+      size: 2648
+    params:
+      params.yaml:
+        model_building.max_features: 50
+        model_building.n_estimators: 50
+        model_building.test_size: 0.2
     outs:
     - path: models/rf_model.pkl
       hash: md5

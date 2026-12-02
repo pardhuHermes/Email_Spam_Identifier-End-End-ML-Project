@@ -9,6 +9,7 @@ from nltk.corpus import stopwords, wordnet
 from nltk import word_tokenize
 #%%
 
+
 def load_data():
     """Loading data into Dataframe"""
     try:
@@ -84,6 +85,7 @@ def save_data(df,spam):
     ## Spam Words Frequency:
     df_spam = pd.DataFrame(spam.items(), columns=["words", "count"])
     df_spam.to_csv(os.path.join(data_path,"spam_counts.csv"),index=False)
+
 
 
 ## Loading Data
