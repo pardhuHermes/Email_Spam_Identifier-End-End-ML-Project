@@ -1,0 +1,25 @@
+stages:
+  data_preprocessing:
+    cmd: py source_code/data_preprocessing.py
+    deps:
+    - spam.csv
+    - source_code/data_preprocessing.py
+    outs:
+    - interim_data/df_lemma.csv
+  model_building:
+    cmd: py source_code/model_building.py
+    deps:
+    - interim_data/df_lemma.csv
+    - source_code/model_building.py
+    # params:
+    # - model_building.n_estimators
+    # - model_building.random_state
+    outs:
+    - models/rf_model.pkl
+params:
+- dvclive/params.yaml
+metrics:
+- dvclive/metrics.json
+plots:
+- dvclive/plots/metrics:
+    x: step

@@ -1,0 +1,34 @@
+schema: '2.0'
+stages:
+  data_preprocessing:
+    cmd: py source_code/data_preprocessing.py
+    deps:
+    - path: source_code/data_preprocessing.pydag
+      hash: md5
+      md5: 95ffa12935406818497bec9849b39b64
+      size: 3300
+    - path: spam.csv
+      hash: md5
+      md5: 008dcf9ca6aab621d3b3831db6815867
+      size: 503663
+    outs:
+    - path: interim_data/df_lemma.csv
+      hash: md5
+      md5: 8ee57bc64abbba3a88bfea41bd9da005
+      size: 263842
+  model_building:
+    cmd: py source_code/model_building.py
+    deps:
+    - path: interim_data/df_lemma.csv
+      hash: md5
+      md5: 8ee57bc64abbba3a88bfea41bd9da005
+      size: 263842
+    - path: source_code/model_building.py
+      hash: md5
+      md5: 6f8f08147374e35e7fc2e68b9aa62dcd
+      size: 1945
+    outs:
+    - path: models/rf_model.pkl
+      hash: md5
+      md5: cc091ddcfa97c8bee0de4cca9a1817eb
+      size: 2039287

@@ -2,4 +2,9 @@ Building Pipeline :
 1. Create a GitHub repo and clone it in local
 2. Add "source_code" folder along with all components (run them individually)
 3. Add interim_data, models, reports directories to .gitignore file
-4. Now git add, commit , push 
+4. Now git add, commit , push
+
+Setting up DVC pipeline(without params) :
+5. Create dvc.yaml file and add stages to it.
+6. "dvc init" -> "dvc repro" to test the pipeline automation(check dvc dag)
+7. Now git add, commit, push
