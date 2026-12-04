@@ -3,11 +3,13 @@ from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import classification_report
+from sklearn.metrics import accuracy_score, precision_score, recall_score, roc_auc_score
 import os
 import json
 import pickle
 import yaml
-
+from dvclive import Live
+from pathlib import Path
 
 def load_params(params_path):
     """load parameter from yaml file"""
@@ -44,13 +46,25 @@ def model_build_prediction(x_train,x_test,y_train,y_test,n_estimator_params):
     rfc.fit(x_train,y_train)
     ## prediction
     y_pred_rfc = rfc.predict(x_test)
-    return classification_report(y_test,y_pred_rfc,output_dict=True),rfc
+    accuracy = accuracy_score(y_test,y_pred_rfc)
+    recall = recall_score(y_test,y_pred_rfc)
+    precision = precision_score(y_test,y_pred_rfc)
+    auc = roc_auc_score(y_test, y_pred_rfc)
+    metrics_dict = {
+            'accuracy': accuracy,
+            'precision': precision,
+            'recall': recall,
+            'auc': auc
+        }
+    return metrics_dict,rfc
 
-def save_report(report,model):
-    data_path = os.path.join('reports')
-    os.makedirs(data_path,exist_ok=True)
-    report_df = pd.DataFrame(report).transpose()
-    report_df.to_csv(r'reports\rf_metric.csv')
+def save_report(metrics_dict, model, reports_dir="reports"):
+  output_dir = Path(reports_dir)
+  output_dir.mkdir(parents=True, exist_ok=True)
+
+  report_path = output_dir / "metrics.json"
+  with open(report_path, "w", encoding="utf-8") as file:
+    json.dump(metrics_dict, file, indent=4)
 
     ## Save model in models dir using pkl
     data_path = os.path.join('models')
@@ -59,15 +73,33 @@ def save_report(report,model):
     with open(filepath, "wb") as f:
         pickle.dump(model, f)
 
+
 ## Parameters Initialization
 params = load_params(params_path='params.yaml')
 test_size_params = params['model_building']['test_size']
 max_features_params = params['model_building']['max_features']
 n_estimator_params = params['model_building']['n_estimators']
 
-##
+## Load data
 df = load_data()
+
+## Vectorize Text
 tfidf_matrix = vecotorize_text(df['text'],max_features_params)
+
+## Train Test Split
 X_train,X_test,y_train,y_test = train_test(df,tfidf_matrix,test_size_params)
-model_report,model = model_build_prediction(X_train,X_test,y_train,y_test,n_estimator_params)
-save_report(model_report,model)
+
+## Model Building and Reporting 
+metrics_dict , model = model_build_prediction(X_train,X_test,y_train,y_test,n_estimator_params)
+
+## Experiment Tracking using dvclive [using metrics as evaluation parameter]
+params = load_params(params_path='params.yaml')
+with Live(save_dvc_exp=True) as live:
+        live.log_metric("accuracy", metrics_dict['accuracy'])
+        live.log_metric("precision", metrics_dict['precision'])
+        live.log_metric("recall", metrics_dict['recall'])
+        live.log_metric("auc", metrics_dict['auc'])
+        live.log_params(params)
+
+## Save report       
+save_report(metrics_dict,model)

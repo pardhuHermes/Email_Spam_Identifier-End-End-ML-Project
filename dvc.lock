@@ -25,15 +25,15 @@ stages:
       size: 263842
     - path: source_code/model_building.py
       hash: md5
-      md5: d92bebef41c3eb912886b885bd087f7b
-      size: 2648
+      md5: 4568e95b7a710a71de3b18140b385519
+      size: 3738
     params:
       params.yaml:
-        model_building.max_features: 50
-        model_building.n_estimators: 50
-        model_building.test_size: 0.2
+        model_building.max_features: 75
+        model_building.n_estimators: 100
+        model_building.test_size: 0.25
     outs:
     - path: models/rf_model.pkl
       hash: md5
-      md5: cc091ddcfa97c8bee0de4cca9a1817eb
-      size: 2039287
+      md5: 7a4fdc9a4ebd8b988e4610dc0cc8cab0
+      size: 4703322

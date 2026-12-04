@@ -15,7 +15,7 @@ stages:
     - model_building.test_size
     - model_building.n_estimators
     - model_building.max_features
-    outs: 
+    outs:
     - models/rf_model.pkl
 params:
 - dvclive/params.yaml
