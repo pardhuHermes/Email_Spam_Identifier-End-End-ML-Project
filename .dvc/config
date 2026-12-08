@@ -1,0 +1,4 @@
+[core]
+    remote = email-class-dvc-bucket
+['remote "email-class-dvc-bucket"']
+    url = s3://email-classification-project-s3
